@@ -1,0 +1,34 @@
+[project]
+name = "volforecast"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Merik Akram", email = "akram.merik@student-cs.fr" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "duckdb>=2.0.1",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "pre-commit>=4.7.0",
+    "ruff>=0.17.6",
+    "yfinance>=1.8.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.20,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = [
+    "E",   # erreurs de style (pycodestyle)
+    "F",   # erreurs logiques (pyflakes) : imports inutilisés, variables non définies…
+    "I",   # ordre des imports (isort)
+    "UP",  # modernise la syntaxe selon ta version de Python (pyupgrade)
+    "B",   # bugs probables (flake8-bugbear)
+]
