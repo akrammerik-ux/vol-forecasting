@@ -6,5 +6,21 @@ dist/
 wheels/
 *.egg-info
 
-# Virtual environments
+# Virtual environment
 .venv
+
+# Data (never versioned: raw snapshots live in data/raw/)
+data/
+
+# Personal scratch work, not part of the project
+scratch/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+
+# Editor
+.vscode/

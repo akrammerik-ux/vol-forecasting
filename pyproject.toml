@@ -1,7 +1,7 @@
 [project]
 name = "volforecast"
 version = "0.1.0"
-description = "Add your description here"
+description = "Forecasting 5-day-ahead equity volatility (Parkinson estimator) with HAR-type baselines and machine learning."
 readme = "README.md"
 authors = [
     { name = "Merik Akram", email = "akram.merik@student-cs.fr" }
@@ -9,11 +9,14 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "duckdb>=2.0.1",
+    "exchange-calendars>=4.13.3",
+    "jupyter>=1.1.1",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "pandas>=3.1.1",
-    "pre-commit>=4.7.0",
-    "ruff>=0.17.6",
+    "pyarrow>=26.0.1",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
     "yfinance>=1.8.0",
 ]
 
@@ -22,13 +25,25 @@ requires = ["uv_build>=0.12.20,<0.13.0"]
 build-backend = "uv_build"
 
 [tool.ruff]
-line-length = 88
+line-length = 100
+extend-exclude = ["scratch"]
 
 [tool.ruff.lint]
 select = [
-    "E",   # erreurs de style (pycodestyle)
-    "F",   # erreurs logiques (pyflakes) : imports inutilisés, variables non définies…
-    "I",   # ordre des imports (isort)
-    "UP",  # modernise la syntaxe selon ta version de Python (pyupgrade)
-    "B",   # bugs probables (flake8-bugbear)
+    "E",   # pycodestyle errors
+    "F",   # pyflakes: unused imports, undefined names
+    "I",   # import sorting (isort)
+    "UP",  # pyupgrade: modern syntax for the target Python version
+    "B",   # flake8-bugbear: likely bugs
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "jupyter>=1.1.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
 ]
