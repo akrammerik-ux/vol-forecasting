@@ -11,6 +11,7 @@ from volforecast.metrics import qlike
 Forecaster = Callable[[pd.DataFrame, pd.DataFrame], pd.Series]
 
 
+# Expanding-window splits: train on all years before, test on one year, 5-day embargo
 def yearly_splits(
     dates: pd.Series, first_test_year: int, last_test_year: int, embargo: int = 5
 ) -> Iterator[tuple[int, pd.Series, pd.Series]]:
@@ -28,6 +29,7 @@ def yearly_splits(
         yield year, train_mask, test_mask
 
 
+# Score every model on every test year (QLIKE by default) plus a mean row
 def evaluate_by_year(
     df: pd.DataFrame,
     forecasters: dict[str, Forecaster],
@@ -49,3 +51,28 @@ def evaluate_by_year(
     table = pd.DataFrame(rows).set_index("year")
     table.loc["mean"] = table.mean()
     return table
+
+
+# Keep every out-of-sample forecast, day by day, for statistical tests
+def forecasts_by_year(
+    df: pd.DataFrame,
+    forecasters: dict[str, Forecaster],
+    first_test_year: int = 2015,
+    last_test_year: int = 2024,
+    embargo: int = 5,
+) -> pd.DataFrame:
+    """Out-of-sample forecasts of every model, stacked over all test years.
+
+    Returns one row per (date, ticker) of the test years, with the target and
+    one column per model.
+    """
+    blocks = []
+    for _year, train_mask, test_mask in yearly_splits(
+        df["date"], first_test_year, last_test_year, embargo
+    ):
+        train, test = df[train_mask], df[test_mask]
+        block = test[["date", "ticker", "target"]].copy()
+        for name, forecaster in forecasters.items():
+            block[name] = forecaster(train, test)
+        blocks.append(block)
+    return pd.concat(blocks)

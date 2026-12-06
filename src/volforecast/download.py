@@ -6,6 +6,7 @@ import pandas as pd
 import yfinance as yf
 
 
+# Turn yfinance's wide table (one column per ticker) into one row per (date, ticker)
 def to_long(raw: pd.DataFrame) -> pd.DataFrame:
     """Reshape the wide yfinance output into long format: one row per (date, ticker)."""
     long = raw.stack(level="Ticker", future_stack=True).reset_index()
@@ -14,6 +15,7 @@ def to_long(raw: pd.DataFrame) -> pd.DataFrame:
     return long.sort_values(["ticker", "date"]).reset_index(drop=True)
 
 
+# Download daily prices from Yahoo Finance in long format
 def download_prices(tickers: list[str], start: str, end: str) -> pd.DataFrame:
     """Download daily prices in long format.
 
@@ -26,6 +28,7 @@ def download_prices(tickers: list[str], start: str, end: str) -> pd.DataFrame:
     return to_long(raw)
 
 
+# Save the raw snapshot to Parquet; refuses to overwrite an existing file
 def save_raw(df: pd.DataFrame, path: str | Path) -> Path:
     """Write raw data to Parquet. Raw data is immutable: never overwrite a file."""
     path = Path(path)
@@ -36,6 +39,7 @@ def save_raw(df: pd.DataFrame, path: str | Path) -> Path:
     return path
 
 
+# Read the raw snapshot and drop empty rows before each IPO
 def load_prices(path: str | Path) -> pd.DataFrame:
     """Read a raw snapshot, sort it and drop empty rows (dates before a ticker's IPO)."""
     prices = pd.read_parquet(path).sort_values(["ticker", "date"])

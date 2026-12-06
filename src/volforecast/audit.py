@@ -3,6 +3,7 @@
 import pandas as pd
 
 
+# One row of the audit table: how many rows break a check, which tickers, which dates
 def summarize_check(name: str, cases: pd.DataFrame, interpretation: str = "") -> dict:
     """One row of the audit table: number of cases, tickers and date range concerned."""
     found = len(cases) > 0

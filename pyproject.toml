@@ -17,6 +17,8 @@ dependencies = [
     "pyarrow>=26.0.1",
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
+    "torch>=2.15.0",
+    "xgboost>=3.4.1",
     "yfinance>=1.8.0",
 ]
 

@@ -4,14 +4,17 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LinearRegression
 
+# The three HAR inputs: daily, weekly (5 days) and monthly (22 days) variance
 HAR_FEATURES = ["var_d", "var_w", "var_m"]
 
 
+# Naive baseline: plain average of the last `window` days
 def naive(series: pd.Series, window: int) -> pd.Series:
     """Mean of the last `window` observations, day t included (single ticker)."""
     return series.rolling(window).mean()
 
 
+# EWMA baseline (RiskMetrics): recent days weigh more, old days fade out geometrically
 def ewma(series: pd.Series, lam: float = 0.94) -> pd.Series:
     """Exponentially weighted moving average: h_t = lam * h_{t-1} + (1 - lam) * v_t.
 
@@ -25,6 +28,7 @@ def ewma(series: pd.Series, lam: float = 0.94) -> pd.Series:
     return pd.Series(out, index=series.index)
 
 
+# Build every baseline input once, on the full history, ticker by ticker
 def add_baseline_features(df: pd.DataFrame, lam: float = 0.94) -> pd.DataFrame:
     """Add naive, EWMA and HAR inputs ticker by ticker (needs `parkinson_var`, `target`).
 
@@ -44,6 +48,7 @@ def add_baseline_features(df: pd.DataFrame, lam: float = 0.94) -> pd.DataFrame:
     return df.replace([np.inf, -np.inf], np.nan)
 
 
+# Estimate HAR by OLS on the training window (levels or logs)
 def har_fit(train: pd.DataFrame, log: bool = False) -> tuple[LinearRegression, float]:
     """Fit HAR by OLS on `train` (no splitting here).
 
@@ -59,6 +64,7 @@ def har_fit(train: pd.DataFrame, log: bool = False) -> tuple[LinearRegression, f
     return model, factor
 
 
+# Apply a fitted HAR to new days and return a variance forecast
 def har_predict(
     model: LinearRegression, factor: float, test: pd.DataFrame, log: bool = False
 ) -> pd.Series:
